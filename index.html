@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f8a5b" />
+  <title>Loom — Calorie & Macro Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">Loom</h1>
+    <nav class="datenav" aria-label="Change day">
+      <button class="icon-btn" data-action="prev-day" aria-label="Previous day">‹</button>
+      <button class="date-label" data-action="today" id="date-label" title="Jump to today">Today</button>
+      <button class="icon-btn" data-action="next-day" aria-label="Next day">›</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- DIARY -->
+    <section id="view-diary" class="view" data-view="diary">
+      <div class="card summary">
+        <div class="kcal-equation">
+          <div><span class="num" id="sum-goal">0</span><span class="lbl">Goal</span></div>
+          <div class="op">−</div>
+          <div><span class="num" id="sum-food">0</span><span class="lbl">Food</span></div>
+          <div class="op">=</div>
+          <div class="remaining"><span class="num" id="sum-remaining">0</span><span class="lbl" id="sum-remaining-lbl">Remaining</span></div>
+        </div>
+        <div class="bar big"><div class="fill" id="sum-bar"></div></div>
+        <div class="macros" id="macro-cards"></div>
+        <details class="more">
+          <summary>More nutrients</summary>
+          <div id="micro-bars"></div>
+        </details>
+      </div>
+      <div id="meals"></div>
+    </section>
+
+    <!-- FOODS -->
+    <section id="view-foods" class="view" data-view="foods" hidden>
+      <div class="adding-banner" id="adding-banner" hidden>
+        <span id="adding-text"></span>
+        <button class="link-btn" data-action="cancel-adding">Cancel</button>
+      </div>
+      <div class="search-row">
+        <input type="search" id="food-search" placeholder="Search foods…" autocomplete="off" />
+        <button class="btn" data-action="new-custom-food">+ Custom</button>
+      </div>
+      <div class="chips" id="category-chips"></div>
+      <p class="hint">Values per 100 g. The <b>1 g =</b> column shows calories in a single gram.</p>
+      <ul class="food-list" id="food-list"></ul>
+    </section>
+
+    <!-- GOALS -->
+    <section id="view-goals" class="view" data-view="goals" hidden>
+      <form class="card" id="goals-form">
+        <h2>Daily goals</h2>
+        <label class="field">Calories (kcal)
+          <input type="number" name="kcal" min="500" max="10000" step="10" required />
+        </label>
+        <h3>Macro split <small>(% of calories, must total 100)</small></h3>
+        <div class="split-grid">
+          <label class="field">Protein %<input type="number" name="protein" min="0" max="100" step="1" required /></label>
+          <label class="field">Carbs %<input type="number" name="carbs" min="0" max="100" step="1" required /></label>
+          <label class="field">Fat %<input type="number" name="fat" min="0" max="100" step="1" required /></label>
+        </div>
+        <p class="hint" id="split-preview"></p>
+        <h3>Other nutrients</h3>
+        <div class="split-grid">
+          <label class="field">Fiber, at least (g)<input type="number" name="fiber" min="0" step="1" required /></label>
+          <label class="field">Sugar, max (g)<input type="number" name="sugar" min="0" step="1" required /></label>
+          <label class="field">Sat. fat, max (g)<input type="number" name="satFat" min="0" step="1" required /></label>
+          <label class="field">Sodium, max (mg)<input type="number" name="sodium" min="0" step="10" required /></label>
+        </div>
+        <p class="error" id="goals-error" hidden></p>
+        <button class="btn primary" type="submit">Save goals</button>
+        <span class="saved" id="goals-saved" hidden>Saved ✓</span>
+      </form>
+
+      <form class="card" id="tdee-form">
+        <h2>Calorie calculator</h2>
+        <p class="hint">Estimates your daily burn (Mifflin-St Jeor) and suggests a calorie goal.</p>
+        <div class="split-grid">
+          <label class="field">Sex
+            <select name="sex"><option value="male">Male</option><option value="female">Female</option></select>
+          </label>
+          <label class="field">Age<input type="number" name="age" min="13" max="100" value="30" required /></label>
+          <label class="field">Height (in)<input type="number" name="heightIn" min="36" max="96" value="68" required /></label>
+          <label class="field">Weight (lb)<input type="number" name="weightLb" min="60" max="700" value="170" required /></label>
+        </div>
+        <label class="field">Activity<select name="activity" id="activity-select"></select></label>
+        <label class="field">Goal
+          <select name="rate">
+            <option value="-2">Lose 2 lb / week</option>
+            <option value="-1.5">Lose 1.5 lb / week</option>
+            <option value="-1" selected>Lose 1 lb / week</option>
+            <option value="-0.5">Lose 0.5 lb / week</option>
+            <option value="0">Maintain weight</option>
+            <option value="0.5">Gain 0.5 lb / week</option>
+            <option value="1">Gain 1 lb / week</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">Calculate</button>
+        <div id="tdee-result" class="tdee-result" hidden></div>
+      </form>
+
+      <div class="card">
+        <h2>Your data</h2>
+        <p class="hint">Everything is stored in this browser only. Export a backup to move it to another device.</p>
+        <div class="btn-row">
+          <button class="btn" data-action="export">Export backup</button>
+          <label class="btn">Import backup<input type="file" accept="application/json" id="import-file" hidden /></label>
+          <button class="btn danger" data-action="reset">Erase all data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button data-tab="diary" class="active">📒<span>Diary</span></button>
+    <button data-tab="foods">🍎<span>Foods</span></button>
+    <button data-tab="goals">🎯<span>Goals</span></button>
+  </nav>
+
+  <!-- Log / edit an entry -->
+  <dialog id="entry-dialog">
+    <form method="dialog" id="entry-form">
+      <h2 id="entry-title">Add food</h2>
+      <p class="hint" id="entry-pergram"></p>
+      <div class="amount-row">
+        <label class="field">Amount<input type="number" name="amount" min="0" step="any" required inputmode="decimal" /></label>
+        <label class="field">Unit<select name="unit"></select></label>
+      </div>
+      <label class="field">Meal<select name="meal"></select></label>
+      <table class="nutr-table" id="entry-preview"></table>
+      <div class="btn-row">
+        <button class="btn danger" type="button" data-action="delete-entry" id="entry-delete" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" data-action="close-dialog">Cancel</button>
+        <button class="btn primary" type="submit" id="entry-submit">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Create a custom food -->
+  <dialog id="custom-dialog">
+    <form method="dialog" id="custom-form">
+      <h2>New custom food</h2>
+      <p class="hint">Copy the numbers from a nutrition label. Enter values for one serving.</p>
+      <label class="field">Name<input name="name" required maxlength="80" /></label>
+      <div class="amount-row">
+        <label class="field">Serving name<input name="servingLabel" placeholder="1 bar" maxlength="40" /></label>
+        <label class="field">Serving size (g)<input type="number" name="servingGrams" min="0.1" step="any" value="100" required /></label>
+      </div>
+      <div class="split-grid" id="custom-nutrients"></div>
+      <div class="btn-row">
+        <span class="spacer"></span>
+        <button class="btn" type="button" data-action="close-dialog">Cancel</button>
+        <button class="btn primary" type="submit">Save food</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/foods.js"></script>
+  <script src="js/nutrition.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
