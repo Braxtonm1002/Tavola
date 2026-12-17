@@ -18,10 +18,20 @@ A calorie and macro tracker in the style of MyFitnessPal / Lose It. It runs enti
 
 ## Run it
 
-Open `index.html` in a browser, or serve the folder:
+**Easiest:** download **`loom.html`** and double-click it. It's one self-contained file, so nothing else is needed.
+
+`index.html` only works when it sits next to `styles.css` and the `js/` folder (for example, in a full clone of the repo). You can also serve the folder:
 
 ```bash
 npm start   # python3 -m http.server 8000, then open http://localhost:8000
+```
+
+## Build
+
+After you edit `index.html`, `styles.css` or `js/`, regenerate the single-file version:
+
+```bash
+npm run build
 ```
 
 ## Test
